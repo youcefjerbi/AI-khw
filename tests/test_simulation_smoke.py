@@ -41,6 +41,19 @@ async def test_tick_advances_world_and_scores_welfare(sim):
     assert 0.0 <= welfare.global_welfare <= 100.0
 
 
+async def test_tick_records_resource_deficit_trajectories(sim):
+    assert sim.deficit_dashboard.to_dict()["ticks"] == [0]
+
+    await sim.tick()
+    report = sim.deficit_dashboard.to_dict()
+
+    assert report["ticks"] == [0, 1]
+    assert any(
+        row["agent"] == "us-california" and row["resource"] == "water"
+        for row in report["rows"]
+    )
+
+
 async def test_inject_crisis_reduces_targeted_resource(sim):
     before = sim.world.agents["us-california"].resources["water"].stock
     sim.inject_crisis("drought", ["us-california"], severity=0.8)
