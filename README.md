@@ -25,6 +25,9 @@ See [`civilization_os/README.md`](civilization_os/README.md) for the full
 architecture write-up, environment variables, API reference, and how the
 Devin integration works (including expected cost/latency behavior).
 
+Capital-to-goods settlement (turning pooled budgets into procured physical
+supply) lives in [`civilization_os/settlement/`](civilization_os/settlement/README.md).
+
 Headless smoke test (no browser, no Devin key required):
 ```
 python -m civilization_os.run_cli --ticks 5 --random-crisis
