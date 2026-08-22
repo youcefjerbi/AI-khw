@@ -34,3 +34,16 @@ Run the test suite:
 ```
 pytest
 ```
+
+## 🔌 Tools built by the agents
+
+Capabilities the civilization agents identified as missing and had built live
+in [`tools/`](tools/) — each one is a dependency-free, self-contained module
+that can also be dropped into any other repo:
+
+- [`tools/energy_coordination`](tools/energy_coordination/README.md) —
+  cross-border energy-shortage response coordination: computes a
+  loss-, capacity- and priority-aware cross-border transfer schedule (including
+  transit wheeling) plus the residual unserved load per region.
+  `python -m energy_coordination examples/asia_region_shortage.json` from
+  `tools/`.

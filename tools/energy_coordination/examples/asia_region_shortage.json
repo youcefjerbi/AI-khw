@@ -1,0 +1,18 @@
+{
+  "label": "asia_region_energy_shortage_sev_0.75",
+  "unserved_cost_per_gwh": 1200.0,
+  "regions": [
+    {"id": "jp", "name": "Japan", "supply_gwh": 820, "demand_gwh": 1150, "criticality": 1.6},
+    {"id": "kr", "name": "Korea", "supply_gwh": 640, "demand_gwh": 760, "criticality": 1.2},
+    {"id": "cn", "name": "China (east grid)", "supply_gwh": 2100, "demand_gwh": 1750, "reserve_margin": 0.05, "export_cost_per_gwh": 60},
+    {"id": "mn", "name": "Mongolia", "supply_gwh": 260, "demand_gwh": 140, "export_cost_per_gwh": 35},
+    {"id": "in", "name": "India (north grid)", "supply_gwh": 1400, "demand_gwh": 1560, "criticality": 1.4}
+  ],
+  "interconnectors": [
+    {"a": "cn", "b": "kr", "capacity_gwh": 180, "loss_fraction": 0.04, "wheeling_cost_per_gwh": 25},
+    {"a": "kr", "b": "jp", "capacity_gwh": 150, "loss_fraction": 0.03, "wheeling_cost_per_gwh": 20},
+    {"a": "cn", "b": "jp", "capacity_gwh": 120, "loss_fraction": 0.08, "wheeling_cost_per_gwh": 45},
+    {"a": "mn", "b": "cn", "capacity_gwh": 100, "loss_fraction": 0.05, "wheeling_cost_per_gwh": 15},
+    {"a": "cn", "b": "in", "capacity_gwh": 90, "loss_fraction": 0.07, "wheeling_cost_per_gwh": 30}
+  ]
+}
