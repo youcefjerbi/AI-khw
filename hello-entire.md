@@ -1,1 +1,1 @@
-this repo is my first Entire checkpoint demo.
+this repo is my first Entire checkpoint demonstration.
