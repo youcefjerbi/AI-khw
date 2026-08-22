@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Civilization OS — Command Center</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="/static/styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-globe">&#127760;</span>
+      <div>
+        <h1>CIVILIZATION OS</h1>
+        <div class="subtitle">An AI coordination layer for problems no government can solve alone — composed entirely of agents</div>
+      </div>
+    </div>
+
+    <div class="welfare-block">
+      <div class="welfare-label">GLOBAL WELFARE</div>
+      <div id="welfare-score" class="welfare-score">--</div>
+      <div id="welfare-breakdown" class="welfare-breakdown"></div>
+    </div>
+
+    <div class="status-block">
+      <div id="devin-status" class="devin-status">
+        <span id="devin-dot" class="dot"></span>
+        <span id="devin-label">checking Devin…</span>
+      </div>
+      <div class="sim-controls">
+        <span id="tick-counter">tick 0</span>
+        <button id="btn-start" title="Resume">&#9654;</button>
+        <button id="btn-pause" title="Pause">&#10074;&#10074;</button>
+        <button id="btn-step" title="Step one tick">&#8677;</button>
+        <button id="btn-reset" title="Reset simulation">&#8635;</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="control-strip">
+    <div class="control-group">
+      <span class="control-group-label">Mission</span>
+      <select id="mission-select">
+        <option value="">— none —</option>
+      </select>
+      <button id="btn-mission">Activate</button>
+    </div>
+    <div class="control-group crisis-buttons">
+      <span class="control-group-label">Inject crisis</span>
+      <button data-crisis="heatwave">&#127777;&#65039; Heatwave</button>
+      <button data-crisis="drought">&#128167; Drought</button>
+      <button data-crisis="energy_shortage">&#9889; Energy shortage</button>
+      <button data-crisis="crop_failure">&#127806; Crop failure</button>
+      <button data-crisis="earthquake">&#127962;&#65039; Earthquake</button>
+      <button data-crisis="shipping_disruption">&#128674; Shipping disruption</button>
+      <button data-crisis="semiconductor_shortage">&#128268; Chip shortage</button>
+      <button id="btn-random-crisis" class="random-crisis">&#127922; GENERATE RANDOM CRISIS</button>
+    </div>
+  </div>
+
+  <main id="layout">
+    <section id="map-panel">
+      <svg id="map"></svg>
+      <div id="map-legend"></div>
+    </section>
+
+    <aside id="side-panel">
+      <div id="detail-empty" class="detail-empty">Click any agent on the map to inspect its resources, objectives and latest reasoning.</div>
+      <div id="detail-agent" class="detail-agent hidden"></div>
+
+      <div class="builder-panel">
+        <h3>&#129302; Devin Infrastructure Builder</h3>
+        <div id="builder-list" class="builder-list">
+          <div class="empty-note">No capability gaps identified yet.</div>
+        </div>
+      </div>
+
+      <div class="event-feed">
+        <h3>Live Event Feed</h3>
+        <div id="event-list" class="event-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
