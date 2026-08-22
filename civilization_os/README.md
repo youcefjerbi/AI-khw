@@ -60,6 +60,9 @@ civilization_os/
     objective.py               score_world(): global welfare function (human impact, economic
                                damage, resource waste, inequality, crisis duration)
     devin_client.py             Real Devin v1 API HTTP client + MockDevinClient offline twin
+  telemetry/
+    waste_attribution.py       WasteTelemetry: per-shipment overshoot (delivered - stated
+                               deficit) attributed to the sending agent (see telemetry/README.md)
   brains/
     base.py                    Brain ABC + Decision (the structured shape every brain returns)
     heuristic_brain.py           Deterministic utility-rule fallback brain (free, instant)
