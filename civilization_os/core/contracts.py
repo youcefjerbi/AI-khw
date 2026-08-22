@@ -16,6 +16,7 @@ from civilization_os.core.world import ResourceStock
 
 if TYPE_CHECKING:
     from civilization_os.core.world import World
+    from civilization_os.telemetry import WasteTelemetry
 
 
 class ContractStatus(str, Enum):
@@ -162,13 +163,20 @@ class ContractLedger:
     def all(self) -> List[Contract]:
         return list(self._contracts.values())
 
-    def apply_tick_flows(self, world: "World", tick: int) -> List[Dict]:
+    def apply_tick_flows(
+        self, world: "World", tick: int, telemetry: Optional["WasteTelemetry"] = None
+    ) -> List[Dict]:
         """Move real resource stock for every ACTIVE contract this tick. This
         is mechanical bookkeeping for an agreement agents already decided to
         enter -- like a bank clearing a signed transaction, not a new
         decision. Breaches a contract instead of transferring if the
         provider no longer actually has the promised resource (e.g. a
         drought hit them after the deal was struck).
+
+        When a ``telemetry`` collector is passed, each flow is recorded as a
+        shipment with the receiver's stated deficit (baseline - stock)
+        measured just before delivery, attributing any overshoot to the
+        provider.
         """
         events: List[Dict] = []
         for c in list(self._contracts.values()):
@@ -191,7 +199,21 @@ class ContractLedger:
             receiver_res = receiver.resources.setdefault(
                 c.resource, ResourceStock(baseline=provider_res.baseline, unit=provider_res.unit)
             )
+            stated_deficit = max(0.0, receiver_res.baseline - receiver_res.stock)
             receiver_res.stock += per_tick_qty
+
+            shipment = None
+            if telemetry is not None:
+                shipment = telemetry.record_shipment(
+                    tick=tick,
+                    sender=c.provider,
+                    receiver=c.receiver,
+                    resource=c.resource,
+                    delivered=per_tick_qty,
+                    stated_deficit=stated_deficit,
+                    shipment_id=c.id,
+                    unit=receiver_res.unit,
+                )
 
             if c.counter_resource and c.counter_quantity:
                 per_tick_counter = c.counter_quantity / max(1, c.duration_ticks)
@@ -204,6 +226,10 @@ class ContractLedger:
                     provider_counter_res.stock += per_tick_counter
 
             self.mark_fulfilled_tick(c.id, tick)
-            events.append({"contract_id": c.id, "event": "flow", "resource": c.resource,
-                            "quantity": round(per_tick_qty, 2), "from": c.provider, "to": c.receiver})
+            event = {"contract_id": c.id, "event": "flow", "resource": c.resource,
+                     "quantity": round(per_tick_qty, 2), "from": c.provider, "to": c.receiver}
+            if shipment is not None:
+                event["stated_deficit"] = round(shipment.stated_deficit, 2)
+                event["overshoot"] = round(shipment.overshoot, 2)
+            events.append(event)
         return events

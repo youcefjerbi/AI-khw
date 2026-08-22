@@ -20,6 +20,7 @@ from civilization_os.agents.crisis import CrisisAgent
 from civilization_os.core.devin_client import DevinClientProtocol, build_devin_client
 from civilization_os.core.objective import score_world
 from civilization_os.data.world_seed import build_world
+from civilization_os.telemetry import WasteTelemetry
 
 logger = logging.getLogger("civilization_os.simulation")
 
@@ -52,6 +53,7 @@ class Simulation:
         )
         self.crisis_agent: CrisisAgent
         self.builder_agent: DevinBuilderAgent
+        self.telemetry = WasteTelemetry()
         self.running = False
         self._task: Optional[asyncio.Task] = None
         self._heartbeat_task: Optional[asyncio.Task] = None
@@ -109,6 +111,7 @@ class Simulation:
         self.world, self.bus, self.ledger, self.crisis_agent, self.builder_agent = build_world(
             self.client, self.settings
         )
+        self.telemetry = WasteTelemetry()
         self.event_log.clear()
         await self._publish({"type": "reset", "tick": 0})
 
@@ -151,7 +154,7 @@ class Simulation:
                         "tick": self.world.tick,
                     })
 
-            for ev in self.ledger.apply_tick_flows(self.world, self.world.tick):
+            for ev in self.ledger.apply_tick_flows(self.world, self.world.tick, telemetry=self.telemetry):
                 await self._publish({"type": f"contract_{ev['event']}", "tick": self.world.tick, **ev})
 
             welfare = score_world(self.world)
@@ -183,6 +186,7 @@ class Simulation:
         return {
             **self.world.snapshot(),
             "welfare": score_world(self.world).to_dict(),
+            "waste_attribution": self.telemetry.summary(),
             "contracts": [c.to_dict() for c in self.ledger.all_flows()],
             "running": self.running,
             "devin_live": self.client is not None and not getattr(self.client, "is_mock", True),
