@@ -34,3 +34,11 @@ Run the test suite:
 ```
 pytest
 ```
+
+## Standalone tools
+
+- [`commitment_scheduler/`](commitment_scheduler/README.md) — dependency-free
+  multi-turn commitment scheduling: turns a gap larger than a single turn's
+  transfer capacity (e.g. 794 TWh needed over a 220 TWh/turn interconnect)
+  into forward-booked deliveries across turns, with deadline/shortfall
+  reporting and breach re-planning. Droppable into any repo.
