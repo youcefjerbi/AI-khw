@@ -20,6 +20,7 @@ from civilization_os.agents.crisis import CrisisAgent
 from civilization_os.core.devin_client import DevinClientProtocol, build_devin_client
 from civilization_os.core.objective import score_world
 from civilization_os.data.world_seed import build_world
+from civilization_os.deficit_trajectory import DeficitDashboard
 
 logger = logging.getLogger("civilization_os.simulation")
 
@@ -50,6 +51,8 @@ class Simulation:
         self.world, self.bus, self.ledger, self.crisis_agent, self.builder_agent = build_world(
             self.client, self.settings
         )
+        self.deficit_dashboard = DeficitDashboard()
+        self._record_deficits()
         self.crisis_agent: CrisisAgent
         self.builder_agent: DevinBuilderAgent
         self.running = False
@@ -109,6 +112,8 @@ class Simulation:
         self.world, self.bus, self.ledger, self.crisis_agent, self.builder_agent = build_world(
             self.client, self.settings
         )
+        self.deficit_dashboard = DeficitDashboard()
+        self._record_deficits()
         self.event_log.clear()
         await self._publish({"type": "reset", "tick": 0})
 
@@ -158,6 +163,23 @@ class Simulation:
             await self._publish({"type": "welfare", "tick": self.world.tick, **welfare.to_dict()})
 
             self.world.tick += 1
+            flagged = self._record_deficits()
+            if flagged:
+                await self._publish({
+                    "type": "deficit_alert",
+                    "tick": self.world.tick,
+                    "needs": [
+                        {
+                            "agent": point.agent,
+                            "resource": point.resource,
+                            "deficit": point.deficit,
+                            "delta": point.delta,
+                            "urgency": point.urgency,
+                            "growth_streak": point.growth_streak,
+                        }
+                        for point in flagged
+                    ],
+                })
             return welfare
 
     # ------------------------------------------------------- game-master --
@@ -179,6 +201,18 @@ class Simulation:
         return mission
 
     # ------------------------------------------------------------- views --
+    def _record_deficits(self):
+        needs = {
+            agent.id: {
+                resource: stock.deficit_ratio() * 100
+                for resource, stock in agent.resources.items()
+            }
+            for agent in self.world.agents.values()
+            if agent.resources
+        }
+        self.deficit_dashboard.add_tick(self.world.tick, needs)
+        return self.deficit_dashboard.flagged_needs()
+
     def snapshot(self) -> Dict[str, Any]:
         return {
             **self.world.snapshot(),
@@ -187,4 +221,5 @@ class Simulation:
             "running": self.running,
             "devin_live": self.client is not None and not getattr(self.client, "is_mock", True),
             "missions": MISSIONS,
+            "deficit_alerts": self.deficit_dashboard.to_dict()["flagged"],
         }

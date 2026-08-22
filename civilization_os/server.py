@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -97,6 +97,16 @@ async def get_contracts() -> List[Dict[str, Any]]:
 @app.get("/api/events")
 async def get_events(limit: int = 100) -> List[Dict[str, Any]]:
     return get_sim().event_log[-limit:]
+
+
+@app.get("/api/deficits")
+async def get_deficits() -> Dict[str, Any]:
+    return get_sim().deficit_dashboard.to_dict()
+
+
+@app.get("/api/deficits/dashboard", response_class=HTMLResponse)
+async def get_deficit_dashboard() -> str:
+    return get_sim().deficit_dashboard.render_html("Civilization OS deficit trajectories")
 
 
 @app.get("/api/devin/status")

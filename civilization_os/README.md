@@ -209,6 +209,8 @@ All via environment variables (see `.env.example`):
 | `/api/agents/{id}` | GET | One agent's full detail incl. reasoning history |
 | `/api/contracts` | GET | All active/settled contracts (for the map's flow lines) |
 | `/api/events` | GET | Recent event log tail |
+| `/api/deficits` | GET | Per-agent/resource deficit history, deltas, urgency and divergence flags |
+| `/api/deficits/dashboard` | GET | Self-contained HTML deficit-trajectory dashboard |
 | `/api/devin/status` | GET | Live/mock mode, backed tiers, in-flight builds |
 | `/api/missions` | GET | Available mission presets |
 | `/api/mission` | POST | Activate a mission (`{"mission": "zero_hunger"}`) |
