@@ -30,6 +30,12 @@ Headless smoke test (no browser, no Devin key required):
 python -m civilization_os.run_cli --ticks 5 --random-crisis
 ```
 
+Water sourcing / desalination capacity planning is available as a standalone,
+dependency-free module — see [`water_capacity/README.md`](water_capacity/README.md):
+```
+python -m water_capacity
+```
+
 Run the test suite:
 ```
 pytest
