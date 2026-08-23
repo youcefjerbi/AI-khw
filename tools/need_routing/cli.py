@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .model import ContractProposal, NeedDeclaration
@@ -28,9 +29,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--urgency-horizon", type=float, default=10.0)
     args = parser.parse_args(argv)
 
-    raw = sys.stdin.read() if args.scenario == "-" else open(
-        args.scenario, encoding="utf-8"
-    ).read()
+    if args.scenario == "-":
+        raw = sys.stdin.read()
+    else:
+        raw = Path(args.scenario).read_text(encoding="utf-8")
     try:
         tick, needs, proposals = _scenario(json.loads(raw))
         router = NeedRouter(

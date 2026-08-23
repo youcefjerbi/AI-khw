@@ -101,7 +101,6 @@ class NeedRouter:
     ) -> RoutingDecision:
         matches = self._fresh_needs(proposal.resource, tick, remaining)
         ranking = self._ranking(matches)
-        receiver_key = (proposal.receiver, proposal.resource)
         receiver_match = next(
             (match for match in matches if match[0].agent_id == proposal.receiver),
             None,
@@ -203,21 +202,13 @@ class NeedRouter:
         return self.fulfil(receiver, resource, quantity)
 
     def remaining_deficits(
-        self, resource: Optional[str] = None, tick: Optional[int] = None
+        self, resource: str, tick: Optional[int] = None
     ) -> Dict[str, float]:
-        """Return fresh remaining deficits, optionally filtered by resource."""
-        result = {}
-        resources = {resource} if resource is not None else None
-        for key, need in self._needs.items():
-            if resources is not None and need.resource not in resources:
-                continue
-            age = self._effective_tick(need.resource, tick) - need.tick
-            if age > self.need_ttl_ticks:
-                continue
-            if self._remaining.get(key, 0.0) <= self.min_deficit:
-                continue
-            result[need.agent_id] = self._remaining[key]
-        return result
+        """Return fresh remaining deficits for one resource, by agent."""
+        return {
+            need.agent_id: deficit
+            for need, deficit, _ in self._fresh_needs(resource, tick)
+        }
 
     def remaining_deficit(
         self, agent_id: str, resource: str, tick: Optional[int] = None
