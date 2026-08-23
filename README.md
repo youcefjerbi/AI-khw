@@ -34,3 +34,14 @@ Run the test suite:
 ```
 pytest
 ```
+
+## 🔌 Tools built by the agents
+
+Capabilities the civilization agents identified as missing and had built live
+in [`tools/`](tools/) — each one is a dependency-free, self-contained module
+that can also be dropped into any other repo:
+
+- [`tools/need_routing`](tools/need_routing/README.md) — need-matched
+  contract routing: rejects resource proposals without a fresh announced
+  deficit and reroutes them to the highest-urgency receiver, with deterministic
+  ranking and repeat-loop detection.

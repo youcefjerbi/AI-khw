@@ -1,0 +1,47 @@
+{
+  "tick": 18,
+  "needs": [
+    {
+      "agent_id": "inst-eu",
+      "resource": "energy",
+      "deficit": 1431,
+      "tick": 18,
+      "criticality": 2.0,
+      "ticks_to_exhaustion": 2
+    },
+    {
+      "agent_id": "inst-africa",
+      "resource": "energy",
+      "deficit": 250,
+      "tick": 18,
+      "criticality": 1.0,
+      "ticks_to_exhaustion": 8
+    }
+  ],
+  "proposals": [
+    {
+      "provider": "us-washington",
+      "receiver": "coordinator",
+      "resource": "energy",
+      "quantity": 85.94
+    },
+    {
+      "provider": "americas-canada",
+      "receiver": "coordinator",
+      "resource": "energy",
+      "quantity": 158.43
+    },
+    {
+      "provider": "asia-japan",
+      "receiver": "coordinator",
+      "resource": "energy",
+      "quantity": 1500
+    },
+    {
+      "provider": "eu-nordic",
+      "receiver": "coordinator",
+      "resource": "energy",
+      "quantity": 100
+    }
+  ]
+}
