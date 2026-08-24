@@ -154,6 +154,9 @@ class Simulation:
             for ev in self.ledger.apply_tick_flows(self.world, self.world.tick):
                 await self._publish({"type": f"contract_{ev['event']}", "tick": self.world.tick, **ev})
 
+            for crisis in self.crisis_agent.resolve_recovered_crises():
+                await self._publish({"type": "crisis_resolved", **crisis.to_dict()})
+
             welfare = score_world(self.world)
             await self._publish({"type": "welfare", "tick": self.world.tick, **welfare.to_dict()})
 

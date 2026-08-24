@@ -52,6 +52,8 @@ class Crisis:
     severity: float  # 0..1
     started_tick: int
     resolved_tick: Optional[int] = None
+    resolution_reason: Optional[str] = None
+    duplicate_count: int = 1
     resource_effects: Dict[str, Dict[str, float]] = field(default_factory=dict)
 
     @property
@@ -67,6 +69,8 @@ class Crisis:
             "severity": self.severity,
             "started_tick": self.started_tick,
             "resolved_tick": self.resolved_tick,
+            "resolution_reason": self.resolution_reason,
+            "duplicate_count": self.duplicate_count,
             "active": self.active,
         }
 
