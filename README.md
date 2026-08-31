@@ -30,6 +30,13 @@ Headless smoke test (no browser, no Devin key required):
 python -m civilization_os.run_cli --ticks 5 --random-crisis
 ```
 
+Capacity-aware contract sizing (reject/clamp proposals that exceed coordinator
+headroom or provider solvency) is available as a standalone, dependency-free
+module — see [`contract_sizing/README.md`](contract_sizing/README.md):
+```
+python -m contract_sizing
+```
+
 Run the test suite:
 ```
 pytest
